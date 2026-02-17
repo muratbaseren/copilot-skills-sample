@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürün Listeleme Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root[data-bs-theme="light"] {
+            --custom-form-bg: #f8f9fa;
+            --custom-card-bg: #ffffff;
+            --custom-card-border: #dee2e6;
+        }
+        
+        :root[data-bs-theme="dark"] {
+            --custom-form-bg: #212529;
+            --custom-card-bg: #2b3035;
+            --custom-card-border: #495057;
+        }
+        
+        .form-section {
+            background-color: var(--custom-form-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .product-card {
+            background-color: var(--custom-card-bg);
+            border: 1px solid var(--custom-card-border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            height: 100%;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+        
+        .product-header {
+            border-bottom: 2px solid var(--custom-card-border);
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .product-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: inherit;
+        }
+        
+        .product-description {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+        
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .info-label {
+            font-weight: 500;
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .price-original {
+            text-decoration: line-through;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .price-sale {
+            color: #198754;
+            font-size: 1.1rem;
+        }
+        
+        .product-actions {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--custom-card-border);
+            display: flex;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column" style="min-height: 100vh;">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <span class="navbar-brand">
+                <i class="fas fa-boxes me-2"></i>Ürün Yönetim Sistemi
+            </span>
+            
+            <!-- Search Box -->
+            <form class="d-flex ms-auto me-3" role="search">
+                <input class="form-control form-control-sm" 
+                       type="search" 
+                       placeholder="Ürün ara..." 
+                       aria-label="Search"
+                       id="searchInput"
+                       style="width: 250px;">
+                <button class="btn btn-sm btn-outline-light ms-2" type="submit">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+            
+            <!-- Theme Toggle -->
+            <button class="btn btn-sm btn-outline-light" id="themeToggle" aria-label="Toggle dark mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container-fluid my-4 flex-grow-1">
+        <!-- Product Add Form -->
+        <div class="form-section">
+            <h2 class="mb-4">
+                <i class="fas fa-plus-circle me-2"></i>Yeni Ürün Ekle
+            </h2>
+            <form id="productForm">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="productName" class="form-label">
+                            <i class="fas fa-tag me-1"></i>Ürün Adı <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="productName" placeholder="Örn: Laptop Dell XPS 15" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="productDescription" class="form-label">
+                            <i class="fas fa-align-left me-1"></i>Kısa Açıklama
+                        </label>
+                        <input type="text" class="form-control" id="productDescription" placeholder="Ürün hakkında kısa bilgi">
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="unitPrice" class="form-label">
+                            <i class="fas fa-dollar-sign me-1"></i>Birim Fiyatı (₺) <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" class="form-control" id="unitPrice" placeholder="0.00" step="0.01" min="0" required>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="salePrice" class="form-label">
+                            <i class="fas fa-money-bill-wave me-1"></i>Satış Fiyatı (₺) <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" class="form-control" id="salePrice" placeholder="0.00" step="0.01" min="0" required>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="stock" class="form-label">
+                            <i class="fas fa-boxes me-1"></i>Stok Adedi <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" class="form-control" id="stock" placeholder="0" min="0" required>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="onSale" class="form-label">
+                            <i class="fas fa-store me-1"></i>Satışta Mı?
+                        </label>
+                        <select class="form-select" id="onSale">
+                            <option value="true" selected>Evet</option>
+                            <option value="false">Hayır</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-save me-1"></i>Ürünü Kaydet
+                        </button>
+                        <button type="reset" class="btn btn-secondary" data-no-lock>
+                            <i class="fas fa-times me-1"></i>Temizle
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Products Header -->
+        <div class="d-flex align-items-center mb-4">
+            <h2 class="mb-0"><i class="fas fa-list me-2"></i>Ürün Listesi</h2>
+            <button class="btn btn-sm btn-success ms-auto">
+                <i class="fas fa-file-excel me-1"></i>Excel'e Aktar
+            </button>
+        </div>
+        
+        <!-- Sorting & Filtering -->
+        <div class="row mb-3 g-2">
+            <div class="col-auto">
+                <select class="form-select form-select-sm" id="sortBy">
+                    <option value="">Sırala...</option>
+                    <option value="name-asc">Ürün Adı (A-Z)</option>
+                    <option value="name-desc">Ürün Adı (Z-A)</option>
+                    <option value="price-low">Fiyat (Düşük → Yüksek)</option>
+                    <option value="price-high">Fiyat (Yüksek → Düşük)</option>
+                    <option value="stock-low">Stok (Az → Çok)</option>
+                    <option value="stock-high">Stok (Çok → Az)</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <select class="form-select form-select-sm" id="filterBy">
+                    <option value="">Filtrele...</option>
+                    <option value="on-sale">Sadece Satışta</option>
+                    <option value="off-sale">Satışta Değil</option>
+                    <option value="in-stock">Stokta Var</option>
+                    <option value="out-of-stock">Stokta Yok</option>
+                </select>
+            </div>
+            <div class="col-auto ms-auto">
+                <button class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-redo me-1"></i>Sıfırla
+                </button>
+            </div>
+        </div>
+        
+        <!-- Products Grid (Responsive Cards using Divs) -->
+        <div class="row" id="productsGrid">
+            <!-- Products will be dynamically inserted here -->
+        </div>
+        
+        <!-- Pagination -->
+        <nav aria-label="Page navigation" class="d-flex justify-content-between align-items-center mt-4">
+            <small class="text-muted">
+                Toplam <strong id="totalProducts">24</strong> ürün bulundu
+            </small>
+            <ul class="pagination mb-0">
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" tabindex="-1">
+                        <i class="fas fa-chevron-left me-1"></i>Önceki
+                    </a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#">
+                        Sonraki<i class="fas fa-chevron-right ms-1"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Status Bar Footer -->
+    <footer class="bg-dark text-light py-3 mt-5 border-top">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <small>
+                        <i class="fas fa-circle text-success me-2" style="font-size: 0.5rem;"></i>
+                        <span>Sistem aktif • <strong id="productCount">24</strong> ürün kayıtlı</span>
+                    </small>
+                </div>
+                <div class="col-md-6 text-end">
+                    <small class="text-muted">
+                        <i class="fas fa-code me-1"></i>v1.0.0 | 
+                        <i class="fas fa-database me-1"></i>Son güncelleme: <span id="lastUpdate"></span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@faker-js/faker@latest/dist/faker.min.js"></script>
+    <script>
+        const { faker } = window;
+        
+        // ============== Dark Mode Toggle ==============
+        function initTheme() {
+            const saved = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', saved);
+            updateThemeIcon(saved);
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-bs-theme');
+            const newTheme = current === 'light' ? 'dark' : 'light';
+            
+            document.documentElement.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.querySelector('#themeToggle i');
+            if (theme === 'dark') {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+
+        // ============== Button Lock Mechanism ==============
+        function attachButtonLockHandlers() {
+            const buttons = document.querySelectorAll('button:not([data-no-lock])');
+            
+            buttons.forEach(button => {
+                button.addEventListener('click', handleButtonClick);
+            });
+        }
+
+        function handleButtonClick(event) {
+            const button = event.currentTarget;
+            
+            // Skip if it's a form submit button
+            if (button.type === 'submit') {
+                return;
+            }
+            
+            if (button.disabled) {
+                event.preventDefault();
+                return;
+            }
+            
+            const originalHTML = button.innerHTML;
+            
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>İşleniyor...';
+            button.classList.add('opacity-75');
+            
+            setTimeout(() => {
+                button.disabled = false;
+                button.innerHTML = originalHTML;
+                button.classList.remove('opacity-75');
+            }, 3000);
+        }
+
+        // ============== Page Initialization ==============
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            generateProducts();
+            attachButtonLockHandlers();
+            updateStatusBar();
+            
+            // Form submit handler
+            document.getElementById('productForm').addEventListener('submit', handleFormSubmit);
+        });
+
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+        // ============== Handle Form Submit ==============
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalHTML = submitBtn.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Kaydediliyor...';
+            submitBtn.classList.add('opacity-75');
+            
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHTML;
+                submitBtn.classList.remove('opacity-75');
+                
+                alert('✅ Ürün başarıyla kaydedildi!');
+                event.target.reset();
+            }, 2000);
+        }
+
+        // ============== Generate Products with Faker ==============
+        function generateProducts() {
+            const grid = document.getElementById('productsGrid');
+            const productCount = 24;
+            
+            for (let i = 1; i <= productCount; i++) {
+                const unitPrice = faker.datatype.number({ min: 100, max: 5000 });
+                const salePrice = unitPrice + faker.datatype.number({ min: 50, max: 1500 });
+                const stock = faker.datatype.number({ min: 0, max: 200 });
+                const onSale = stock > 0 ? (Math.random() > 0.15) : false;
+                
+                const productCard = `
+                    <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+                        <div class="product-card">
+                            <!-- Product Header -->
+                            <div class="product-header">
+                                <h3 class="product-title">
+                                    <i class="fas fa-box text-primary me-2"></i>
+                                    ${faker.commerce.productName()}
+                                </h3>
+                                <p class="product-description">
+                                    ${faker.commerce.productDescription().substring(0, 80)}...
+                                </p>
+                            </div>
+                            
+                            <!-- Product Info -->
+                            <div class="product-info">
+                                <!-- Unit Price -->
+                                <div class="info-row">
+                                    <span class="info-label">
+                                        <i class="fas fa-dollar-sign me-1"></i>Birim Fiyatı:
+                                    </span>
+                                    <span class="info-value price-original">
+                                        ${unitPrice.toFixed(2)} ₺
+                                    </span>
+                                </div>
+                                
+                                <!-- Sale Price -->
+                                <div class="info-row">
+                                    <span class="info-label">
+                                        <i class="fas fa-money-bill-wave me-1"></i>Satış Fiyatı:
+                                    </span>
+                                    <span class="info-value price-sale">
+                                        ${salePrice.toFixed(2)} ₺
+                                    </span>
+                                </div>
+                                
+                                <!-- Stock -->
+                                <div class="info-row">
+                                    <span class="info-label">
+                                        <i class="fas fa-boxes me-1"></i>Stok Adedi:
+                                    </span>
+                                    <span class="info-value">
+                                        <span class="badge ${stock === 0 ? 'bg-danger' : stock < 20 ? 'bg-warning text-dark' : 'bg-info'}">
+                                            ${stock} adet
+                                        </span>
+                                    </span>
+                                </div>
+                                
+                                <!-- On Sale Status -->
+                                <div class="info-row">
+                                    <span class="info-label">
+                                        <i class="fas fa-store me-1"></i>Satışta:
+                                    </span>
+                                    <span class="info-value">
+                                        <span class="badge ${onSale ? 'bg-success' : 'bg-secondary'}">
+                                            <i class="fas ${onSale ? 'fa-check-circle' : 'fa-times-circle'} me-1"></i>
+                                            ${onSale ? 'Evet' : 'Hayır'}
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Product Actions -->
+                            <div class="product-actions">
+                                <button class="btn btn-sm btn-primary flex-fill" title="Düzenle">
+                                    <i class="fas fa-edit me-1"></i>Düzenle
+                                </button>
+                                <button class="btn btn-sm btn-danger" title="Sil">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                grid.innerHTML += productCard;
+            }
+            
+            // Update counts
+            document.getElementById('totalProducts').textContent = productCount;
+            document.getElementById('productCount').textContent = productCount;
+        }
+
+        // ============== Update Status Bar ==============
+        function updateStatusBar() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('tr-TR', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit' 
+            });
+            document.getElementById('lastUpdate').textContent = timeStr;
+            
+            // Update every 30 seconds
+            setInterval(() => {
+                const newTime = new Date();
+                const newTimeStr = newTime.toLocaleTimeString('tr-TR', { 
+                    hour: '2-digit', 
+                    minute: '2-digit', 
+                    second: '2-digit' 
+                });
+                document.getElementById('lastUpdate').textContent = newTimeStr;
+            }, 30000);
+        }
+    </script>
+</body>
+</html>
